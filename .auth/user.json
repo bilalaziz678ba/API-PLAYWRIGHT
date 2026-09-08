@@ -1,0 +1,14 @@
+{
+  "cookies": [],
+  "origins": [
+    {
+      "origin": "https://conduit.bondaracademy.com",
+      "localStorage": [
+        {
+          "name": "jwtToken",
+          "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjp7ImlkIjo1ODUwMn0sImlhdCI6MTc4NTkwMzgyMywiZXhwIjoxNzkxMDg3ODIzfQ.B1IgKhLO9eDu2fjTkLZTW1w1Qfj880AK1Q3SKF4w3LA"
+        }
+      ]
+    }
+  ]
+}
