@@ -28,8 +28,7 @@ test.beforeEach(async ({page}) => {
 //  const listLocator = await page.locator('.banner').locator('p').all()
 //  const textitem = await page.locator('.banner').locator('p').first().textContent()
 //  expect(textitem).toContain('A place to learn and practice test automation')
-  await expect(page.locator('.navbar-brand')).toHaveText('conduit')
-  
+  await expect(page.locator('.navbar-brand')).toHaveText('conduit')  
   await page.waitForSelector('.article-preview', {timeout: 5000})
 
   await expect(page.locator('.preview-link').first().locator('h1')).toHaveText('This is article test BA5578')

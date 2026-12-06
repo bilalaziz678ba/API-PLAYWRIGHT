@@ -1,6 +1,9 @@
 import { expect } from '@playwright/test';
 import tags from '../test-data/test.json'
 import { test } from './testfixture';
+import {buildArticle} from '../test-data/articleBuilder'
+import { AuthClient } from './clients/AuthClient';
+
 
 test.beforeEach(async ({page}) => {
     await page.route('*/**/api/tags', async route => {                  
@@ -10,19 +13,19 @@ test.beforeEach(async ({page}) => {
           })
     })   
 
-    // await page.route('https://conduit-api.bondaracademy.com/api/articles?limit=10&offset=0', async route => {
-        
-    //        const response = await route.fetch()          
-    //        const responsebody = await response.json()
-    //        responsebody.articles[0].title = "This is article test BA Playwright"
-    //        responsebody.articles[0].description = "This is description BA Playwright"
+    await page.route('https://conduit-api.bondaracademy.com/api/articles?limit=10&offset=0', async route => {
 
-    //        await route.fulfill({
-    //         response,
-    //         body: JSON.stringify(responsebody)
-    //        })
-           
-    //   })
+           const response = await route.fetch()
+           const responsebody = await response.json()
+           responsebody.articles[0].title = "This is article test BA Playwright"
+           responsebody.articles[0].description = "This is description BA Playwright"
+
+           await route.fulfill({
+            response,
+            body: JSON.stringify(responsebody)
+           })
+
+      })
       
 
        await page.goto('https://conduit.bondaracademy.com/', {timeout:20000})
@@ -63,57 +66,41 @@ test('has title', async ({ page }) => {
 
 });
 
-test('delete article', async ({ page, request }) => { 
-  const response = await request.post('https://conduit-api.bondaracademy.com/api/users/login', {
-      data: {        
-  user : {email: "testabc66@test.com", password: "strong123"}
-       
-  }
-    })
+test('Create and Delete Article using API GET and POST methods', async ({ request, token }) => {
+  test.setTimeout(20_000);
+  let accessToken: string = token;
+  let articleSlug: string='';
 
-      const responsbody = await response.json() 
-      const accesstoken = responsbody.user.token    
-      
+  console.log("Access token: " + token);
 
-       const article = await request.post('https://conduit-api.bondaracademy.com/api/articles/',  {                
-          
-        "data": {           
-         "article": { "title": "Playwright Auto",
-        "description": "Playwright Test abc",
-        "body": "test456 Playwright BA125",
-        "tagList": []       
-        }
-      },
-        
-        headers: {           
-                 Authorization: `Token ${accesstoken}`        
-               }
-  })
+await test.step('Create Article using API POST method', async () => {
 
-      expect(article.status()).toEqual(201)
-      test.setTimeout(20_000); 
-      const ename = 'Delete Article'   
-      const linka = await page.getByText("Global Feed12").isVisible()
-      if (!linka)
-        page.getByText("Global Feed").click()     
+  const payload = buildArticle();  
+  const articleResponse = await request.post('https://conduit-api.bondaracademy.com/api/articles/', {
+    data: payload,
+    headers: {
+      Authorization: `Token ${accessToken}`
+    }
+  });
+  expect(articleResponse.status()).toBe(201);
+  const articleData = await articleResponse.json();
+  articleSlug = articleData.article.slug;
 
-      const textitem = await page.locator('.preview-link h1').first().textContent()
-      const taga =  await page.locator('.preview-link h1').first().evaluate(a=>a.tagName.toLowerCase())
-      if (taga.includes("h1"))
-      {        
-        expect(textitem).toContain('Playwright Auto')
-        console.log('it is heading tag abc: ', taga); 
-      }
-      await page.getByText("Playwright Auto").first().click()
-      await page.getByRole('button', {name: `${ename}`}).first().click()  
-      expect(await page.locator('.preview-link h1').first().textContent()).not.toContain('Playwright Auto')  
-      
-       console.log('BASE_URL:', process.env.BASE_URL);
-       console.log('USERNAME:', process.env.USEREMAIL);
-       console.log('PASSWORD:', process.env.PASSWORD);
-        console.log('it is heading tag: ', taga);
+    });
+
+  await test.step('Delete Article using API DELETE method', async () => {
+
+  const deleteResponse = await request.delete(`https://conduit-api.bondaracademy.com/api/articles/${articleSlug}`, {
+    headers: {
+      Authorization: `Token ${accessToken}`
+    }
+  });
+  expect(deleteResponse.status()).toBe(204);      
+    
   
-  })
+  });
+
+});
 
 
 

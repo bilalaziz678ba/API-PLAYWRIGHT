@@ -18,6 +18,7 @@ dotenv.config({ path: path.resolve(__dirname, `.env.${env}`) });
  */
 export default defineConfig({
   testDir: './tests',
+  testMatch: ['**/*.spec.ts', '**/*-spec.ts'],
   /* Run tests in files in parallel */
   fullyParallel: true,
   /* Fail the build on CI if you accidentally left test.only in the source code. */
@@ -43,8 +44,22 @@ export default defineConfig({
     {name: 'setup', testMatch: 'auth.setup.ts'},
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], storageState:'.auth/user.json' },
+      use: { //...devices['Desktop Chrome']
+         launchOptions: {
+             args: ['--start-maximized'],
+             headless: false,
+       }      
+
+      },
       dependencies: ['setup']
+    },
+
+    {
+       name: 'Microsoft Edge',
+      use: { ...devices['Desktop Edge'], 
+            channel: 'msedge', 
+         
+      }
     },
 
     {

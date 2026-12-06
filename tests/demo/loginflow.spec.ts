@@ -1,9 +1,19 @@
-import {test, expect} from '@playwright/test';
+import {test, expect, chromium} from '@playwright/test';
 
 
 
-test('Login Flow', {annotation: { type: 'smoke test', description: 'Test the login flow functionality' }}, async ({page, browserName}, testInfo) => {
+test('Login Flow', {annotation: { type: 'smoke test', description: 'Test the login flow functionality' }}, async ({page, browser, context, browserName}, testInfo) => {
 
+    context.clearCookies();
+    context.clearPermissions();
+
+   browser.newContext();
+  // browser.newPage();
+    console.log(`Browser Name: ${browserName}`);
+    console.log(`Browser Version: ${browser.version()}`);
+
+
+    console.log(`Browser Name: ${browserName}`);
     await page.goto(process.env.TEST_URL!);
     await expect(page.locator('h1')).toContainText('CURA Healthcare Service');
     await expect(page.getByRole('link', { name: 'Make Appointment' })).toBeVisible();
